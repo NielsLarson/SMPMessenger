@@ -36,10 +36,13 @@ namespace SMPClientConsumer
                 Enumerations.SmpMessageType.GetMessage.ToString(), priority.ToString(), null, null);
 
             //Send the packet
-            MessageConsumer.SendSmpPacket(textBoxServerIPAddress.Text, 
+            bool success = MessageConsumer.SendSmpPacket(textBoxServerIPAddress.Text, 
                 int.Parse(textBoxApplicationPortNumber.Text), smpPacket);
 
-            MessageBox.Show("Message retrieved...", "Message Status", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (success)
+            {
+                MessageBox.Show("Message retrieved...", "Message Status", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
 
         private void SMPClientConsumer_SMPResponsePacketRecieved(object sender, SMPResponsePacketEventArgs e)

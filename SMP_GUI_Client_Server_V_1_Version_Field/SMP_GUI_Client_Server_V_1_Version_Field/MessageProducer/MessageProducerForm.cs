@@ -39,10 +39,13 @@ namespace SMPClientProducer
                 message);
 
             //Send the packet
-            MessageProducer.SendSmpPacket(textBoxServerIPAddress.Text,
+            bool success = MessageProducer.SendSmpPacket(textBoxServerIPAddress.Text,
                 int.Parse(textBoxApplicationPortNumber.Text), smpPacket);
 
-            MessageBox.Show("Message sent...", "Message Status", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (success)
+            {
+                MessageBox.Show("Message sent...", "Message Status", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
 
         private void SMPClientProducer_SMPResponsePacketRecieved(object sender, SMPResponsePacketEventArgs e)

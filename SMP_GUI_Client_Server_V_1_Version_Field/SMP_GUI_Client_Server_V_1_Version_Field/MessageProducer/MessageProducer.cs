@@ -10,25 +10,35 @@ namespace SMPClientProducer
     {
         public static event EventHandler<SMPResponsePacketEventArgs> SMPResponsePacketRecieved;
 
-        public static void SendSmpPacket(string serverIpAddress, int port, SmpPacket smpPacket)
+        public static bool SendSmpPacket(string serverIpAddress, int port, SmpPacket smpPacket)
         {
-            TcpClient client = new TcpClient(serverIpAddress, port);
-            NetworkStream networkStream = client.GetStream();
+            try
+            {
+                TcpClient client = new TcpClient(serverIpAddress, port);
+                NetworkStream networkStream = client.GetStream();
 
-            //Send the SMP packet
-            StreamWriter writer = new StreamWriter(networkStream);
-            writer.WriteLine(smpPacket);
-            writer.Flush();
+                //Send the SMP packet
+                StreamWriter writer = new StreamWriter(networkStream);
+                writer.WriteLine(smpPacket);
+                writer.Flush();
 
-            //Receive SMP Response from server
-            StreamReader reader = new StreamReader(networkStream);
-            string responsePacket = reader.ReadLine();
+                //Receive SMP Response from server
+                StreamReader reader = new StreamReader(networkStream);
+                string responsePacket = reader.ReadLine();
 
-            //Done with the server
-            reader.Close();
-            writer.Close();
+                //Done with the server
+                reader.Close();
+                writer.Close();
 
-            ProcessSmpResponsePacket(responsePacket);
+                ProcessSmpResponsePacket(responsePacket);
+                return true;
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show("Unable to connect to server:\n" + e.Message,
+                    "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
         }
         private static void ProcessSmpResponsePacket(string responsePacket)
         {

@@ -70,18 +70,26 @@ namespace SMPServer
 
                     SmpPacket smpPacket = ProcessSmpGetPacket(priority);
 
-                    string record = smpPacket.DateTime + Environment.NewLine;
-                    record += smpPacket.Message + Environment.NewLine;
+                    string responsePacket;
 
-                    string responsePacket = "Message Information: " + Environment.NewLine + record;
+                    if (smpPacket == null)
+                    {
+                        responsePacket = "Message Information: " + Environment.NewLine + "No messages with the selected priority.";
+                    }
+                    else
+                    {
+                        string record = smpPacket.DateTime + Environment.NewLine;
+                        record += smpPacket.Message + Environment.NewLine;
+
+                        responsePacket = "Message Information: " + Environment.NewLine + record;
+
+                        PacketEventArgs eventArgs = new PacketEventArgs(smpPacket);
+                        if (PacketRecieved != null) PacketRecieved(null, eventArgs);
+                    }
 
                     SendSmpResponsePacket(responsePacket, networkStream);
 
                     networkStreamReader.Close();
-
-                    PacketEventArgs eventArgs = new PacketEventArgs(smpPacket);
-
-                    if (PacketRecieved != null) PacketRecieved(null, eventArgs);
                 }
             }
             else
@@ -126,16 +134,40 @@ namespace SMPServer
             try
             {
                 StreamReader reader = new StreamReader("Messages.txt");
-                
-                string smpVersion = reader.ReadLine();
-                priority = reader.ReadLine();
-                string dateTime = reader.ReadLine();
-                string message = reader.ReadLine();
+                StreamWriter writer = new StreamWriter("Messages.tmp", false);
 
+                bool consumed = false;
+
+                while (true)
+                {
+                    string smpVersion = reader.ReadLine();
+                    if (smpVersion == null) break;
+                    string smpPriority = reader.ReadLine();
+                    string dateTime = reader.ReadLine();
+                    string message = reader.ReadLine();
+                    string blank = reader.ReadLine();
+
+                    if (!consumed && smpPriority == priority)
+                    {
+                        smpPacket = new SmpPacket(smpVersion, Enumerations.SmpMessageType.GetMessage.ToString(),
+                        smpPriority, dateTime, message);
+                        consumed = true;
+                    }
+                    else
+                    {
+                        writer.WriteLine(smpVersion);
+                        writer.WriteLine(smpPriority);
+                        writer.WriteLine(dateTime);
+                        writer.WriteLine(message);
+                        writer.WriteLine(blank);
+                    }
+                }
                 reader.Close();
+                writer.Close();
 
-                smpPacket = new SmpPacket(smpVersion, Enumerations.SmpMessageType.GetMessage.ToString(),
-                    dateTime, priority, message);
+                File.Delete("Messages.txt");
+                File.Move("Messages.tmp", "Messages.txt");
+
             }
             catch (Exception ex)
             {

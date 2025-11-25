@@ -72,28 +72,62 @@ namespace SMPServer
         {
             textBoxMessages.Clear();
 
-            StreamReader reader = new StreamReader("Messages.txt");
-
-            string version = reader.ReadLine();
-
-            while (version != null)
+            try
             {
-                string priority = reader.ReadLine();
-                string dateTime = reader.ReadLine();
-                string message = reader.ReadLine();
-                string emptyLine = reader.ReadLine();
+                bool filterByPriority = false;
+                string requestedPriority = "";
 
-                string record = "Version: " + version + Environment.NewLine;
-                record += "Priority: " + priority + Environment.NewLine;
-                record += "Date/Time: " + dateTime + Environment.NewLine;
-                record += "Message: " + message + Environment.NewLine;
+                if (radioButtonPriorityLow.Checked)
+                {
+                    filterByPriority = true;
+                    requestedPriority = "1";
+                }
+                else if (radioButtonPriorityMedium.Checked)
+                {
+                    filterByPriority = true;
+                    requestedPriority = "2";
+                }
+                else if (radioButtonPriorityHigh.Checked)
+                {
+                    filterByPriority = true;
+                    requestedPriority = "3";
+                }
 
-                textBoxMessages.AppendText(record + Environment.NewLine);
+                StreamReader reader = new StreamReader("Messages.txt");
 
-                version = reader.ReadLine();
+                string version = reader.ReadLine();
+
+                while (version != null)
+                {
+                    string priority = reader.ReadLine();
+                    string dateTime = reader.ReadLine();
+                    string message = reader.ReadLine();
+                    string emptyLine = reader.ReadLine();
+
+                    bool include = true;
+
+                    if (filterByPriority)
+                    {
+                        include = (priority == requestedPriority);
+                    }
+
+                    if (include)
+                    {
+                        string record = "Version: " + version + Environment.NewLine;
+                        record += "Priority: " + priority + Environment.NewLine;
+                        record += "Date/Time: " + dateTime + Environment.NewLine;
+                        record += "Message: " + message + Environment.NewLine;
+
+                        textBoxMessages.AppendText(record + Environment.NewLine);
+                    }
+                    version = reader.ReadLine();
+                }
+                reader.Close();
             }
-
-            reader.Close();
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogExeption(ex);
+            }
         }
     }
 }

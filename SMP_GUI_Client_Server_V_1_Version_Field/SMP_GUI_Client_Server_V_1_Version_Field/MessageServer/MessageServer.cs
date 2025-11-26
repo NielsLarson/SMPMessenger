@@ -40,17 +40,19 @@ namespace SMPServer
 
             string version = networkStreamReader.ReadLine();
 
-            if (version == Enumerations.SmpVersion.Version_1_0.ToString())
+            if (version == Enumerations.SmpVersion.Version_2_0.ToString())
             {
                 string messageType = networkStreamReader.ReadLine();
 
                 if (messageType == Enumerations.SmpMessageType.PutMessage.ToString())
                 {
+                    string userId = networkStreamReader.ReadLine();
+                    string password = networkStreamReader.ReadLine();
                     string priority = networkStreamReader.ReadLine();
                     string dateTime = networkStreamReader.ReadLine();
                     string message = networkStreamReader.ReadLine();
 
-                    SmpPacket smpPacket = new SmpPacket(version, messageType, priority, dateTime, message);
+                    SmpPacket smpPacket = new SmpPacket(version, messageType, userId, password, priority, dateTime, message);
 
                     ProcessSmpPutPacket(smpPacket);
 
@@ -109,6 +111,8 @@ namespace SMPServer
                 if (smpPacket != null)
                 {
                     string record = smpPacket.Version + Environment.NewLine;
+                    record += smpPacket.UserId + Environment.NewLine;
+                    record += smpPacket.Password + Environment.NewLine;
                     record += smpPacket.Priority + Environment.NewLine;
                     record += smpPacket.DateTime + Environment.NewLine;
                     record += smpPacket.Message + Environment.NewLine;
@@ -142,6 +146,8 @@ namespace SMPServer
                 {
                     string smpVersion = reader.ReadLine();
                     if (smpVersion == null) break;
+                    string userId = reader.ReadLine();
+                    string password = reader.ReadLine();
                     string smpPriority = reader.ReadLine();
                     string dateTime = reader.ReadLine();
                     string message = reader.ReadLine();
@@ -150,7 +156,7 @@ namespace SMPServer
                     if (!consumed && smpPriority == priority)
                     {
                         smpPacket = new SmpPacket(smpVersion, Enumerations.SmpMessageType.GetMessage.ToString(),
-                        smpPriority, dateTime, message);
+                        userId, password, smpPriority, dateTime, message);
                         consumed = true;
                     }
                     else

@@ -57,9 +57,13 @@ namespace SMPServer
                 {
                     string messageType = eventArgs.SmpPacket.MessageType.ToString();
                     string messagePriority = eventArgs.SmpPacket.Priority;
+                    string userId = eventArgs.SmpPacket.UserId;
+                    string password = eventArgs.SmpPacket.Password;
 
                     textBoxMessageType.Text = messageType;
                     textBoxMessagePriority.Text = messagePriority;
+                    textBoxUserId.Text = userId;
+                    textBoxPassword.Text = password;
                 }
             }
             catch (Exception ex)
@@ -99,6 +103,8 @@ namespace SMPServer
 
                 while (version != null)
                 {
+                    string userId = reader.ReadLine();
+                    string password = reader.ReadLine();
                     string priority = reader.ReadLine();
                     string dateTime = reader.ReadLine();
                     string message = reader.ReadLine();
@@ -114,6 +120,8 @@ namespace SMPServer
                     if (include)
                     {
                         string record = "Version: " + version + Environment.NewLine;
+                        record += "User ID: " + userId + Environment.NewLine;
+                        record += "Password: " + password + Environment.NewLine;
                         record += "Priority: " + priority + Environment.NewLine;
                         record += "Date/Time: " + dateTime + Environment.NewLine;
                         record += "Message: " + message + Environment.NewLine;

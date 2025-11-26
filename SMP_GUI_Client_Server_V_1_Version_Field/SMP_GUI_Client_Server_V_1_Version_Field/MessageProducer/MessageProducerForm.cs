@@ -32,10 +32,12 @@ namespace SMPClientProducer
             }
 
             string message = textBoxMessageContent.Text;
+            string userId = textBoxUserId.Text;
+            string password = textBoxPassword.Text;
 
             //Build the SMP packet
-            SmpPacket smpPacket = new SmpPacket(Enumerations.SmpVersion.Version_1_0.ToString(),
-                Enumerations.SmpMessageType.PutMessage.ToString(), priority.ToString(), DateTime.Now.ToString(),
+            SmpPacket smpPacket = new SmpPacket(Enumerations.SmpVersion.Version_2_0.ToString(),
+                Enumerations.SmpMessageType.PutMessage.ToString(), userId, password, priority.ToString(), DateTime.Now.ToString(),
                 message);
 
             //Send the packet

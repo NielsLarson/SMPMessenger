@@ -68,15 +68,17 @@ namespace SMPServer
                 }
                 else if (messageType == Enumerations.SmpMessageType.GetMessage.ToString())
                 {
+                    string userId = networkStreamReader.ReadLine();
+                    string password = networkStreamReader.ReadLine();
                     string priority = networkStreamReader.ReadLine();
 
-                    SmpPacket smpPacket = ProcessSmpGetPacket(priority);
+                    SmpPacket smpPacket = ProcessSmpGetPacket(userId, password, priority);
 
                     string responsePacket;
 
                     if (smpPacket == null)
                     {
-                        responsePacket = "Message Information: " + Environment.NewLine + "No messages with the selected priority.";
+                        responsePacket = "Message Information: " + Environment.NewLine + "No messages found for this user and priority.";
                     }
                     else
                     {
@@ -131,7 +133,7 @@ namespace SMPServer
             }
         }
 
-        private static SmpPacket ProcessSmpGetPacket(string priority)
+        private static SmpPacket ProcessSmpGetPacket(string userId, string password, string priority)
         {
             SmpPacket smpPacket = null;
 
@@ -146,22 +148,24 @@ namespace SMPServer
                 {
                     string smpVersion = reader.ReadLine();
                     if (smpVersion == null) break;
-                    string userId = reader.ReadLine();
-                    string password = reader.ReadLine();
+                    string smpUserId = reader.ReadLine();
+                    string smpPassword = reader.ReadLine();
                     string smpPriority = reader.ReadLine();
                     string dateTime = reader.ReadLine();
                     string message = reader.ReadLine();
                     string blank = reader.ReadLine();
 
-                    if (!consumed && smpPriority == priority)
+                    if (!consumed && smpPriority == priority && smpUserId == userId && smpPassword == password)
                     {
                         smpPacket = new SmpPacket(smpVersion, Enumerations.SmpMessageType.GetMessage.ToString(),
-                        userId, password, smpPriority, dateTime, message);
+                        smpUserId, smpPassword, smpPriority, dateTime, message);
                         consumed = true;
                     }
                     else
                     {
                         writer.WriteLine(smpVersion);
+                        writer.WriteLine(smpUserId);
+                        writer.WriteLine(smpPassword);
                         writer.WriteLine(smpPriority);
                         writer.WriteLine(dateTime);
                         writer.WriteLine(message);

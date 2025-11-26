@@ -31,9 +31,12 @@ namespace SMPClientConsumer
                 priority = 3;
             }
 
+            string userId = textBoxUserId.Text;
+            string password = textBoxPassword.Text;
+
             //Build the SMP packet
-            SmpPacket smpPacket = new SmpPacket(Enumerations.SmpVersion.Version_1_0.ToString(),
-                Enumerations.SmpMessageType.GetMessage.ToString(), priority.ToString(), null, null);
+            SmpPacket smpPacket = new SmpPacket(Enumerations.SmpVersion.Version_2_0.ToString(),
+                Enumerations.SmpMessageType.GetMessage.ToString(), userId, password, priority.ToString(), null, null);
 
             //Send the packet
             bool success = MessageConsumer.SendSmpPacket(textBoxServerIPAddress.Text, 

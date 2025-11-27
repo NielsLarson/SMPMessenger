@@ -1,4 +1,5 @@
 ﻿using SMP_Library;
+using CryptographyUtilities;
 using System;
 using System.IO;
 using System.Net;
@@ -9,9 +10,16 @@ namespace SMPServer
     internal class MessageServer
     {
         public static event EventHandler<PacketEventArgs> PacketRecieved;
+        public const string PublicKeyFile = "public.key";
+        public const string PrivateKeyFile = "private.key";
 
         public static void Start(object o)
         {
+            if (!File.Exists(PublicKeyFile) || !File.Exists(PrivateKeyFile))
+            {
+                Encryption.GeneratePublicPrivateKeyPair(PublicKeyFile, PrivateKeyFile);
+            }
+
             FormSmpServer form = o as FormSmpServer;
 
             if (form != null)
@@ -112,12 +120,14 @@ namespace SMPServer
             {
                 if (smpPacket != null)
                 {
+                    string encryptedMessage = Encryption.EncryptMessage(smpPacket.Message, PublicKeyFile);
+
                     string record = smpPacket.Version + Environment.NewLine;
                     record += smpPacket.UserId + Environment.NewLine;
                     record += smpPacket.Password + Environment.NewLine;
                     record += smpPacket.Priority + Environment.NewLine;
                     record += smpPacket.DateTime + Environment.NewLine;
-                    record += smpPacket.Message + Environment.NewLine;
+                    record += encryptedMessage + Environment.NewLine;
 
                     StreamWriter writer = new StreamWriter("Messages.txt", true);
 
@@ -152,13 +162,15 @@ namespace SMPServer
                     string smpPassword = reader.ReadLine();
                     string smpPriority = reader.ReadLine();
                     string dateTime = reader.ReadLine();
-                    string message = reader.ReadLine();
+                    string encryptedMessage = reader.ReadLine();
                     string blank = reader.ReadLine();
 
                     if (!consumed && smpPriority == priority && smpUserId == userId && smpPassword == password)
                     {
+                        string plainMessage = Encryption.DecryptMessage(encryptedMessage, PrivateKeyFile);
+
                         smpPacket = new SmpPacket(smpVersion, Enumerations.SmpMessageType.GetMessage.ToString(),
-                        smpUserId, smpPassword, smpPriority, dateTime, message);
+                        smpUserId, smpPassword, smpPriority, dateTime, plainMessage);
                         consumed = true;
                     }
                     else
@@ -168,7 +180,7 @@ namespace SMPServer
                         writer.WriteLine(smpPassword);
                         writer.WriteLine(smpPriority);
                         writer.WriteLine(dateTime);
-                        writer.WriteLine(message);
+                        writer.WriteLine(encryptedMessage);
                         writer.WriteLine(blank);
                     }
                 }

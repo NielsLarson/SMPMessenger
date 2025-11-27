@@ -1,4 +1,5 @@
 ﻿using SMP_Library;
+using CryptographyUtilities;
 using System;
 using System.IO;
 using System.Threading;
@@ -107,11 +108,12 @@ namespace SMPServer
                     string password = reader.ReadLine();
                     string priority = reader.ReadLine();
                     string dateTime = reader.ReadLine();
-                    string message = reader.ReadLine();
+                    string encryptedMessage = reader.ReadLine();
                     string emptyLine = reader.ReadLine();
 
-                    bool include = true;
+                    string plainMessage = Encryption.DecryptMessage(encryptedMessage, MessageServer.PrivateKeyFile);
 
+                    bool include = true;
                     if (filterByPriority)
                     {
                         include = (priority == requestedPriority);
@@ -124,7 +126,7 @@ namespace SMPServer
                         record += "Password: " + password + Environment.NewLine;
                         record += "Priority: " + priority + Environment.NewLine;
                         record += "Date/Time: " + dateTime + Environment.NewLine;
-                        record += "Message: " + message + Environment.NewLine;
+                        record += "Message: " + plainMessage + Environment.NewLine;
 
                         textBoxMessages.AppendText(record + Environment.NewLine);
                     }

@@ -45,11 +45,13 @@
             this.radioButtonPriorityHigh = new System.Windows.Forms.RadioButton();
             this.radioButtonPriorityMedium = new System.Windows.Forms.RadioButton();
             this.radioButtonPriorityLow = new System.Windows.Forms.RadioButton();
+            this.groupBoxServerResponse = new System.Windows.Forms.GroupBox();
             this.textBoxServerResponse = new System.Windows.Forms.TextBox();
-            this.label4 = new System.Windows.Forms.Label();
+            this.buttonRegister = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
             this.groupBox3.SuspendLayout();
+            this.groupBoxServerResponse.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupBox1
@@ -58,6 +60,7 @@
             this.groupBox1.Controls.Add(this.textBoxPassword);
             this.groupBox1.Controls.Add(this.label6);
             this.groupBox1.Controls.Add(this.label5);
+            this.groupBox1.Controls.Add(this.buttonRegister);
             this.groupBox1.Controls.Add(this.label2);
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Controls.Add(this.textBoxApplicationPortNumber);
@@ -66,7 +69,7 @@
             this.groupBox1.Margin = new System.Windows.Forms.Padding(2);
             this.groupBox1.Name = "groupBox1";
             this.groupBox1.Padding = new System.Windows.Forms.Padding(2);
-            this.groupBox1.Size = new System.Drawing.Size(449, 81);
+            this.groupBox1.Size = new System.Drawing.Size(449, 108);
             this.groupBox1.TabIndex = 0;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Settings";
@@ -102,6 +105,16 @@
             this.label5.Size = new System.Drawing.Size(43, 13);
             this.label5.TabIndex = 4;
             this.label5.Text = "User ID";
+            // 
+            // buttonRegister
+            // 
+            this.buttonRegister.Location = new System.Drawing.Point(289, 102);
+            this.buttonRegister.Name = "buttonRegister";
+            this.buttonRegister.Size = new System.Drawing.Size(136, 23);
+            this.buttonRegister.TabIndex = 8;
+            this.buttonRegister.Text = "Register New User";
+            this.buttonRegister.UseVisualStyleBackColor = true;
+            this.buttonRegister.Click += new System.EventHandler(this.buttonRegister_Click);
             // 
             // label2
             // 
@@ -149,7 +162,7 @@
             this.groupBox2.Controls.Add(this.label3);
             this.groupBox2.Controls.Add(this.textBoxMessageContent);
             this.groupBox2.Controls.Add(this.groupBox3);
-            this.groupBox2.Location = new System.Drawing.Point(9, 105);
+            this.groupBox2.Location = new System.Drawing.Point(9, 132);
             this.groupBox2.Margin = new System.Windows.Forms.Padding(2);
             this.groupBox2.Name = "groupBox2";
             this.groupBox2.Padding = new System.Windows.Forms.Padding(2);
@@ -238,32 +251,34 @@
             this.radioButtonPriorityLow.Text = "Low";
             this.radioButtonPriorityLow.UseVisualStyleBackColor = true;
             // 
+            // groupBoxServerResponse
+            // 
+            this.groupBoxServerResponse.Controls.Add(this.textBoxServerResponse);
+            this.groupBoxServerResponse.Location = new System.Drawing.Point(8, 358);
+            this.groupBoxServerResponse.Name = "groupBoxServerResponse";
+            this.groupBoxServerResponse.Size = new System.Drawing.Size(461, 70);
+            this.groupBoxServerResponse.TabIndex = 7;
+            this.groupBoxServerResponse.TabStop = false;
+            this.groupBoxServerResponse.Text = "Server Response";
+            // 
             // textBoxServerResponse
             // 
-            this.textBoxServerResponse.Location = new System.Drawing.Point(134, 351);
+            this.textBoxServerResponse.Location = new System.Drawing.Point(6, 19);
             this.textBoxServerResponse.Margin = new System.Windows.Forms.Padding(2);
             this.textBoxServerResponse.Multiline = true;
             this.textBoxServerResponse.Name = "textBoxServerResponse";
-            this.textBoxServerResponse.Size = new System.Drawing.Size(311, 26);
-            this.textBoxServerResponse.TabIndex = 6;
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(8, 353);
-            this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(89, 13);
-            this.label4.TabIndex = 6;
-            this.label4.Text = "Server Response";
+            this.textBoxServerResponse.ReadOnly = true;
+            this.textBoxServerResponse.ScrollBars = System.Windows.Forms.ScrollBars.Both;
+            this.textBoxServerResponse.Size = new System.Drawing.Size(449, 45);
+            this.textBoxServerResponse.TabIndex = 0;
             // 
             // MessageProducerForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(477, 395);
-            this.Controls.Add(this.label4);
-            this.Controls.Add(this.textBoxServerResponse);
+            this.ClientSize = new System.Drawing.Size(477, 435);
+            this.Controls.Add(this.groupBoxServerResponse);
+            this.Controls.Add(this.buttonRegister);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
             this.Margin = new System.Windows.Forms.Padding(2);
@@ -271,15 +286,16 @@
             this.MinimizeBox = false;
             this.Name = "MessageProducerForm";
             this.ShowIcon = false;
-            this.Text = "Message Producer Version 1.0";
+            this.Text = "Message Producer Version 3.0";
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             this.groupBox2.ResumeLayout(false);
             this.groupBox2.PerformLayout();
             this.groupBox3.ResumeLayout(false);
             this.groupBox3.PerformLayout();
+            this.groupBoxServerResponse.ResumeLayout(false);
+            this.groupBoxServerResponse.PerformLayout();
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
@@ -298,12 +314,13 @@
         private System.Windows.Forms.RadioButton radioButtonPriorityHigh;
         private System.Windows.Forms.RadioButton radioButtonPriorityMedium;
         private System.Windows.Forms.RadioButton radioButtonPriorityLow;
+        private System.Windows.Forms.GroupBox groupBoxServerResponse;
         private System.Windows.Forms.TextBox textBoxServerResponse;
-        private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.TextBox textBoxUserId;
         private System.Windows.Forms.TextBox textBoxPassword;
         private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.Button buttonRegister;
     }
 }
 

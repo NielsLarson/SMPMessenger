@@ -139,5 +139,20 @@ namespace SMPServer
                 ExceptionLogger.LogExeption(ex);
             }
         }
+
+        private void buttonManageUsers_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                UserManagementForm userForm = new UserManagementForm();
+                userForm.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error opening user management form: " + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ExceptionLogger.LogExeption(ex);
+            }
+        }
     }
 }

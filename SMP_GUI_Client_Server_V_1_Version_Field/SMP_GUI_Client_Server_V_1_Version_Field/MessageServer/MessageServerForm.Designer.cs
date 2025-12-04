@@ -51,6 +51,7 @@
             this.textBoxPassword = new System.Windows.Forms.TextBox();
             this.label6 = new System.Windows.Forms.Label();
             this.textBoxUserId = new System.Windows.Forms.TextBox();
+            this.buttonManageUsers = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             this.groupBox3.SuspendLayout();
             this.groupBox2.SuspendLayout();
@@ -62,11 +63,22 @@
             this.buttonStartServer.Location = new System.Drawing.Point(15, 8);
             this.buttonStartServer.Margin = new System.Windows.Forms.Padding(2);
             this.buttonStartServer.Name = "buttonStartServer";
-            this.buttonStartServer.Size = new System.Drawing.Size(98, 75);
+            this.buttonStartServer.Size = new System.Drawing.Size(108, 37);
             this.buttonStartServer.TabIndex = 3;
             this.buttonStartServer.Text = "Start Server";
             this.buttonStartServer.UseVisualStyleBackColor = true;
             this.buttonStartServer.Click += new System.EventHandler(this.buttonStartServer_Click);
+            // 
+            // buttonManageUsers
+            // 
+            this.buttonManageUsers.Location = new System.Drawing.Point(15, 49);
+            this.buttonManageUsers.Margin = new System.Windows.Forms.Padding(2);
+            this.buttonManageUsers.Name = "buttonManageUsers";
+            this.buttonManageUsers.Size = new System.Drawing.Size(108, 37);
+            this.buttonManageUsers.TabIndex = 9;
+            this.buttonManageUsers.Text = "Registrations";
+            this.buttonManageUsers.UseVisualStyleBackColor = true;
+            this.buttonManageUsers.Click += new System.EventHandler(this.buttonManageUsers_Click);
             // 
             // groupBox1
             // 
@@ -181,11 +193,11 @@
             this.groupBox2.Controls.Add(this.label1);
             this.groupBox2.Controls.Add(this.textBoxPortNumber);
             this.groupBox2.Controls.Add(this.textBoxServerIPAddress);
-            this.groupBox2.Location = new System.Drawing.Point(126, 8);
+            this.groupBox2.Location = new System.Drawing.Point(135, 8);
             this.groupBox2.Margin = new System.Windows.Forms.Padding(2);
             this.groupBox2.Name = "groupBox2";
             this.groupBox2.Padding = new System.Windows.Forms.Padding(2);
-            this.groupBox2.Size = new System.Drawing.Size(265, 75);
+            this.groupBox2.Size = new System.Drawing.Size(256, 78);
             this.groupBox2.TabIndex = 11;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Settings";
@@ -327,6 +339,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(407, 415);
+            this.Controls.Add(this.buttonManageUsers);
             this.Controls.Add(this.groupBox4);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
@@ -336,7 +349,7 @@
             this.MinimizeBox = false;
             this.Name = "FormSmpServer";
             this.ShowIcon = false;
-            this.Text = "Message Server Version 1.0";
+            this.Text = "Message Server Version 3.0";
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
             this.groupBox3.ResumeLayout(false);
@@ -373,6 +386,7 @@
         private System.Windows.Forms.TextBox textBoxPassword;
         private System.Windows.Forms.Label label6;
         private System.Windows.Forms.TextBox textBoxUserId;
+        private System.Windows.Forms.Button buttonManageUsers;
     }
 }
 

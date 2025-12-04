@@ -12,6 +12,7 @@ namespace SMPServer
         public static event EventHandler<PacketEventArgs> PacketRecieved;
         public const string PublicKeyFile = "public.key";
         public const string PrivateKeyFile = "private.key";
+        public const string UserCredentialsFile = "UserCredentials.txt";
 
         public static void Start(object o)
         {
@@ -48,11 +49,32 @@ namespace SMPServer
 
             string version = networkStreamReader.ReadLine();
 
-            if (version == Enumerations.SmpVersion.Version_2_0.ToString())
+            if (version == Enumerations.SmpVersion.Version_3_0.ToString() || 
+                version == Enumerations.SmpVersion.Version_2_0.ToString())
             {
                 string messageType = networkStreamReader.ReadLine();
 
-                if (messageType == Enumerations.SmpMessageType.PutMessage.ToString())
+                if (messageType == Enumerations.SmpMessageType.Register.ToString())
+                {
+                    string userId = networkStreamReader.ReadLine();
+                    string encryptedPassword = networkStreamReader.ReadLine();
+
+                    bool registrationSuccess = RegisterUser(userId, encryptedPassword);
+
+                    string responsePacket;
+                    if (registrationSuccess)
+                    {
+                        responsePacket = "Registration Successful: User " + userId + " registered at " + DateTime.Now;
+                    }
+                    else
+                    {
+                        responsePacket = "Registration Failed: User ID already exists.";
+                    }
+
+                    SendSmpResponsePacket(responsePacket, networkStream);
+                    networkStreamReader.Close();
+                }
+                else if (messageType == Enumerations.SmpMessageType.PutMessage.ToString())
                 {
                     string userId = networkStreamReader.ReadLine();
                     string password = networkStreamReader.ReadLine();
@@ -60,11 +82,24 @@ namespace SMPServer
                     string dateTime = networkStreamReader.ReadLine();
                     string message = networkStreamReader.ReadLine();
 
+                    // Validate user credentials
+                    string responsePacket;
+                    if (version == Enumerations.SmpVersion.Version_3_0.ToString())
+                    {
+                        if (!ValidateUser(userId, password))
+                        {
+                            responsePacket = "Authentication Failed: Invalid user ID or password.";
+                            SendSmpResponsePacket(responsePacket, networkStream);
+                            networkStreamReader.Close();
+                            return;
+                        }
+                    }
+
                     SmpPacket smpPacket = new SmpPacket(version, messageType, userId, password, priority, dateTime, message);
 
                     ProcessSmpPutPacket(smpPacket);
 
-                    string responsePacket = "Received Packet: " + DateTime.Now + Environment.NewLine;
+                    responsePacket = "Received Packet: " + DateTime.Now + Environment.NewLine;
 
                     SendSmpResponsePacket(responsePacket, networkStream);
 
@@ -80,9 +115,20 @@ namespace SMPServer
                     string password = networkStreamReader.ReadLine();
                     string priority = networkStreamReader.ReadLine();
 
-                    SmpPacket smpPacket = ProcessSmpGetPacket(userId, password, priority);
-
+                    // Validate user credentials
                     string responsePacket;
+                    if (version == Enumerations.SmpVersion.Version_3_0.ToString())
+                    {
+                        if (!ValidateUser(userId, password))
+                        {
+                            responsePacket = "Authentication Failed: Invalid user ID or password.";
+                            SendSmpResponsePacket(responsePacket, networkStream);
+                            networkStreamReader.Close();
+                            return;
+                        }
+                    }
+
+                    SmpPacket smpPacket = ProcessSmpGetPacket(userId, password, priority);
 
                     if (smpPacket == null)
                     {
@@ -205,6 +251,77 @@ namespace SMPServer
             writer.WriteLine(responsePacket);
 
             writer.Close();
+        }
+
+        private static bool RegisterUser(string userId, string encryptedPassword)
+        {
+            try
+            {
+                // Check if user already exists
+                if (File.Exists(UserCredentialsFile))
+                {
+                    using (StreamReader reader = new StreamReader(UserCredentialsFile))
+                    {
+                        string line;
+                        while ((line = reader.ReadLine()) != null)
+                        {
+                            string[] parts = line.Split('|');
+                            if (parts.Length >= 1 && parts[0] == userId)
+                            {
+                                return false; // User already exists
+                            }
+                        }
+                    }
+                }
+
+                // Register new user
+                using (StreamWriter writer = new StreamWriter(UserCredentialsFile, true))
+                {
+                    writer.WriteLine(userId + "|" + encryptedPassword);
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogExeption(ex);
+                return false;
+            }
+        }
+
+        private static bool ValidateUser(string userId, string password)
+        {
+            try
+            {
+                if (!File.Exists(UserCredentialsFile))
+                {
+                    return false;
+                }
+
+                using (StreamReader reader = new StreamReader(UserCredentialsFile))
+                {
+                    string line;
+                    while ((line = reader.ReadLine()) != null)
+                    {
+                        string[] parts = line.Split('|');
+                        if (parts.Length >= 2 && parts[0] == userId)
+                        {
+                            // Decrypt stored password and compare
+                            string storedEncryptedPassword = parts[1];
+                            string decryptedPassword = Encryption.DecryptMessage(storedEncryptedPassword, PrivateKeyFile);
+                            
+                            return decryptedPassword == password;
+                        }
+                    }
+                }
+
+                return false; // User not found
+            }
+            catch (Exception ex)
+            {
+                ExceptionLogger.LogExeption(ex);
+                return false;
+            }
         }
     }
 }
